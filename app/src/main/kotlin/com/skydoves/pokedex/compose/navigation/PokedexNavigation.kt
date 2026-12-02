@@ -20,6 +20,9 @@ import android.os.Bundle
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -47,7 +50,6 @@ fun pokedexNavigation(
 ): (PokedexScreen) -> NavEntry<PokedexScreen> = entryProvider {
     entry<PokedexScreen.Home> {
         val animatedContentScope = LocalNavAnimatedContentScope.current
-        animatedContentScope.TrackTransitionStatus("home")
         val isTransitionRunning = animatedContentScope.transition.isRunning
         if (isTransitionRunning) {
             TraceAsync("Pokedex Home Navigation Transition")
@@ -57,11 +59,11 @@ fun pokedexNavigation(
             animatedVisibilityScope = animatedContentScope,
             homeViewModel = viewModel(factory = viewModelFactory),
         )
+        animatedContentScope.TrackTransitionStatus("home")
     }
 
     entry<PokedexScreen.Details> { detailsKey ->
         val animatedContentScope = LocalNavAnimatedContentScope.current
-        animatedContentScope.TrackTransitionStatus("details")
         val isTransitionRunning = animatedContentScope.transition.isRunning
         if (isTransitionRunning) {
             TraceAsync("Pokedex Details Navigation Transition")
@@ -77,12 +79,25 @@ fun pokedexNavigation(
             animatedVisibilityScope = animatedContentScope,
             detailsViewModel = viewModel(factory = viewModelFactory, extras = extras),
         )
+        animatedContentScope.TrackTransitionStatus("details")
     }
 }
 
+/**
+ * Shows whether the navigation transition is running, so benchmarks can wait for it to end. This is
+ * the only transition status text for a screen.
+ *
+ * Call this after the screen content, so the text is drawn on top of the screen. Compose removes a
+ * node from the accessibility tree when a sibling drawn on top covers it. The padding keeps the
+ * text out from under the system bars, where UiAutomator can't see it.
+ */
 @Composable
 private fun AnimatedContentScope.TrackTransitionStatus(tag: String) {
     val isRunning = this@TrackTransitionStatus.transition.isRunning
     val status = "pokedex-$tag-transition-active-$isRunning"
-    Text(text = status, Modifier.semantics { testTag = status })
+    Text(
+        text = status,
+        modifier =
+            Modifier.windowInsetsPadding(WindowInsets.safeDrawing).semantics { testTag = status },
+    )
 }
