@@ -55,8 +55,6 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -124,11 +122,6 @@ fun PokedexDetails(
             pokemonName = pokemonName,
             pokemonInfo = pokemonInfo,
         )
-        if (sharedTransitionScope != null) {
-            val statusText =
-                "pokedex-details-transition-active-${sharedTransitionScope.isTransitionActive}"
-            Text(statusText, Modifier.semantics { testTag = statusText })
-        }
 
         if (uiState == DetailsUiState.Idle && pokemonInfo != null) {
             DetailsInfo(pokemonInfo = pokemonInfo!!)

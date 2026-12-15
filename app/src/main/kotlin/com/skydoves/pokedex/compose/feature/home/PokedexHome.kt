@@ -59,8 +59,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -136,14 +134,6 @@ private fun HomeContent(
     fetchNextPokemonList: () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        if (sharedTransitionScope != null) {
-            val statusText =
-                "pokedex-home-transition-active-${sharedTransitionScope.isTransitionActive}"
-            Text(
-                statusText,
-                Modifier.align(Alignment.TopCenter).semantics { testTag = statusText },
-            )
-        }
         val gridState = rememberLazyGridState()
         LaunchedEffect(gridState, pokemonList) {
             // Fetch the next page when the last visible item index plus the visible item count
