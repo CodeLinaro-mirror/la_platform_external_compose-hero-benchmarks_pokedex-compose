@@ -17,21 +17,22 @@
 package com.skydoves.pokedex.compose.feature.home
 
 import androidx.compose.runtime.Stable
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.skydoves.pokedex.compose.core.data.repository.home.HomeRepository
 import com.skydoves.pokedex.compose.core.model.Pokemon
-import com.skydoves.pokedex.compose.core.viewmodel.BaseViewModel
-import com.skydoves.pokedex.compose.core.viewmodel.ViewModelStateFlow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 
-class HomeViewModel(private val homeRepository: HomeRepository) : BaseViewModel() {
+class HomeViewModel(private val homeRepository: HomeRepository) : ViewModel() {
 
-    internal val uiState: ViewModelStateFlow<HomeUiState> = viewModelStateFlow(HomeUiState.Loading)
+    private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
+    internal val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private val pokemonFetchingIndex: MutableStateFlow<Int> = MutableStateFlow(0)
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -40,9 +41,9 @@ class HomeViewModel(private val homeRepository: HomeRepository) : BaseViewModel(
             .flatMapLatest { page ->
                 homeRepository.fetchPokemonList(
                     page = page,
-                    onStart = { uiState.tryEmit(key, HomeUiState.Loading) },
-                    onComplete = { uiState.tryEmit(key, HomeUiState.Idle) },
-                    onError = { uiState.tryEmit(key, HomeUiState.Error(it)) },
+                    onStart = { _uiState.value = HomeUiState.Loading },
+                    onComplete = { _uiState.value = HomeUiState.Idle },
+                    onError = { _uiState.value = HomeUiState.Error(it) },
                 )
             }
             .stateIn(
